@@ -30,7 +30,6 @@ public class clientListener implements Runnable{
         if ("RSP".equals(code) && st.length > 1) {
             code = st[1];
         }
-        boolean run = false;
 
         switch (code) {
             case "F00":
@@ -41,13 +40,10 @@ public class clientListener implements Runnable{
                 if(parent.CheckVersion(Integer.parseInt(st[2]))){
                     //invio 200
                     writer.println(lostAndFoundPt.response(200, "LI"));
-                    run = true;
                 }else{
-                    run = false;
                     //invio 304|LI
                     writer.println(lostAndFoundPt.response(304, "LI"));
                 }
-
                 break;
             case "F01":
                 // Gestione oggetto della lista
@@ -68,7 +64,6 @@ public class clientListener implements Runnable{
                     parent.AddList(new ObjectRap(Integer.parseInt(st[2]),
                             ObjectType.valueOf(st[3]), st[4], st[5]));
                     parent.UpdateVersion(Integer.parseInt(st[1]));      //aggiorno la versione
-                    System.out.println("Nuovo oggetto: " + st[3] + " " + st[4] + " " + st[5]);
                 }
                 break;
             case "N01":
@@ -100,7 +95,7 @@ public class clientListener implements Runnable{
 
     @Override
     public void run(){
-        System.out.println("CICLO DI ASCOLTO AVVIATO"); //DEBUG
+        // resta in ascolto dei messaggi del server
          try {
             String line;
             while ((line = reader.readLine()) != null) {

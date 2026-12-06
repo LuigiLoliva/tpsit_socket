@@ -1,12 +1,7 @@
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 
 public class server {
@@ -76,6 +71,7 @@ public class server {
     //sycn evita che due client aggiornino insieme
     public synchronized ObjectRap UpdateList(String color, String brand, String type) {
         //aggiungo l'oggetto (valueOf lancia un'eccezione se il tipo non esiste)
+        // crea e registra il nuovo oggetto
         ObjectRap nuovo = new ObjectRap(ObjectType.valueOf(type), color, brand);
         this.list.add(nuovo);
 
@@ -86,6 +82,9 @@ public class server {
         for (ListUpdateListener listener : listeners) {
             listener.onListUpdate(String.valueOf(nuovo.getId()));
         }
+
+        //scrivo la lista su file
+        reader.WriteCsv(this.list);
 
         return nuovo;   // l'handler lo usa per rispondere 200 al client
     }
@@ -117,6 +116,9 @@ public class server {
             listener.onListUpdate(String.valueOf(id));
         }
 
+        //scrivo la lista su file
+        reader.WriteCsv(this.list);
+
         return true;   // l'handler risponde 200 al client
     }
 
@@ -124,5 +126,9 @@ public class server {
         return this.ptVersion;
     }
 
+    public void updateList(){
+        //scrivo la lista su file
+        reader.WriteCsv(this.list);
+    }
     
 }

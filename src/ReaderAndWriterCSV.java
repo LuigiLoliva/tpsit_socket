@@ -16,6 +16,7 @@ public class ReaderAndWriterCSV {
 
     // costruttore
     ReaderAndWriterCSV(String path) throws IOException {
+        // imposta il file dei dati
         this.pathFile = path;
     }
 

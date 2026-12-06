@@ -17,6 +17,7 @@ public class requestHandler implements Runnable, ListUpdateListener {
         this.parent = parent; //usato per iscriversi alle call back, e leggere il rev number
         in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         out = new PrintWriter(socket.getOutputStream(), true);
+        parent.subscribe(this); //mi iscrivo alle call back
     }
 
     public void SendList(){
@@ -38,6 +39,7 @@ public class requestHandler implements Runnable, ListUpdateListener {
     public void run() {
 
         // Ciclo principale: legge le richieste e le risposte inviate dal client
+        // gestisce i messaggi ricevuti dal client
         try {
             Thread t = new Thread(() -> SendList());
             t.start();
@@ -50,12 +52,12 @@ public class requestHandler implements Runnable, ListUpdateListener {
 
                 switch (fields[0]) {
                     case "I00":
-                        HandleInsert(fields[2], // colore
-                                fields[3], // marca
-                                fields[1]); // tipo
+                        out.println(HandleInsert(fields[2],
+                                fields[3],
+                                fields[1]));
                         break;
                     case "R00":
-                        HandleRemove(Integer.parseInt(fields[1]));
+                        out.println(HandleRemove(Integer.parseInt(fields[1])));
                         break;
                     case "R03":
                         //split dei campi
@@ -76,6 +78,9 @@ public class requestHandler implements Runnable, ListUpdateListener {
             if (!socket.isClosed()) {
                 System.out.println("Errore nella lettura dalla socket: " + e.getMessage());
             }
+        } finally {
+            parent.unsubscribe(this);
+            parent.updateList();
         }
     }
 
@@ -120,20 +125,21 @@ public class requestHandler implements Runnable, ListUpdateListener {
     }
 
     public String HandleInsert(String color, String Brand, String Type){
-        //I00
-        if(this.parent.UpdateList(color, Brand, Type) != null){
-            //rispondo con 200
-            return lostAndFoundPt.response(200, "YES");
-        }else{
-            //do errore
+        try {
+            if (this.parent.UpdateList(color, Brand, Type) != null) {
+                return lostAndFoundPt.response(200, "YES");
+            }
             return lostAndFoundPt.response(200, "NO");
+        } catch (IllegalArgumentException e) {
+            return lostAndFoundPt.response(400, "Tipo non valido");
         }
     }
 
     public String HandleRemove(int id){
-        //R00
-        this.parent.RemoveFromList(id);
-        return "";
+        if (this.parent.RemoveFromList(id)) {
+            return lostAndFoundPt.response(200, "YES");
+        }
+        return lostAndFoundPt.response(404, "Oggetto non trovato");
     }
 
     public String HandleInformation(int version){
@@ -165,6 +171,16 @@ public class requestHandler implements Runnable, ListUpdateListener {
             out.println(lostAndFoundPt.notifyAdded(version, trovato));    // N00|VERSION|ID|TYPE|COLOR|BRAND
         } else {
             out.println(lostAndFoundPt.notifyRemoved(version, idObj));    // N01|VERSION|ID
+        }
+    }
+    public void close() {
+        running = false;
+        try {
+            socket.close();
+            //aggiorno la lista
+            parent.updateList();
+        } catch (IOException e) {
+            System.out.println("Errore durante la chiusura della socket: " + e.getMessage());
         }
     }
 }

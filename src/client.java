@@ -15,6 +15,14 @@ public class client {
     private PrintWriter writer;
     private int id_comm = 0;
 
+    public client(String host, int port) throws IOException {
+        socket = new Socket(host, port);
+        reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        writer = new PrintWriter(socket.getOutputStream(), true);
+        this.list = new ArrayList<ObjectRap>();
+        System.out.println("Connesso al server " + host + ":" + port);
+    }
+
 
     public int get_id_comm(){
         return id_comm;
@@ -40,14 +48,6 @@ public class client {
         }else{
             return true;
         }
-    }
-
-    public client(String host, int port) throws IOException {
-        socket = new Socket(host, port);
-        reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        writer = new PrintWriter(socket.getOutputStream(), true);
-        this.list = new ArrayList<ObjectRap>();
-        System.out.println("Connesso al server " + host + ":" + port);
     }
 
     public void CreateList(ArrayList<ObjectRap> o){
@@ -82,6 +82,7 @@ public class client {
     }
 
     public static void main(String[] args) {
+        // avvia il client e il menu principale
         String host = "127.0.0.1";
         int port = lostAndFoundPt.PORT;
 
@@ -97,6 +98,7 @@ public class client {
                         System.out.print("Tipo (PC, SHOES, T_SHIRT): ");
                         String typeText = input.nextLine().trim().toUpperCase(Locale.ROOT);
                         try {
+                            //consversione senza controlli in fase successiva sara fatta con la validazione
                             ObjectType type = ObjectType.valueOf(typeText);
                             System.out.print("Colore: ");
                             String color = input.nextLine().trim();
@@ -136,13 +138,13 @@ public class client {
                             int index = 1;
                             for(ObjectRap o : client.list){
                                 System.out.println(index+")"+o.toProtocolString()); //stampo elemento
+                                index++;
                             }
                         }
                         break;
                     case "0":
                         running = false;
                         break;
-
                     default:
                         System.out.println("Scelta non valida.");
                         break;

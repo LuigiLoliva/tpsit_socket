@@ -1,71 +1,96 @@
-In questo repository si chiede di creare una applicazione client server che risponda a un problema non banale, usando la comunicazione basata su TCP.
+# TCP Lost-and-Found Application
 
-La soluzione dell'esercizio parte da questi punti:
-1. Identificazione problema
-2. Strutturare e ideare il protocollo di comunicazione
-3. Creare un ambiente di simulazione (esempio con file di testo provvisori) che permetta di testare quello appena creato
+This Java project implements a TCP client-server lost-and-found service. Multiple clients can connect to the server, display the lost-item list, add items, remove items, and receive real-time update notifications.
 
-Punto 1:
-Il problema che si è scelto di rislvere tramite comunicazione TCP in java è la simulazione di un servizo di lost and found gestito da un server a cui si potranno connetere N client.
-Il client dovrà poter inserire un oggetto smarrito o ritirare un oggetto, analogamente il server dovrà poter inserire i nuovi oggetti o ridare un oggetto al client.
-Perciò il repository sarà composto dai i seguenti file:
-1. lost.csv (file dove si memorizzano gli oggetti smarriti) id,e,e,e
-2. client.java (client tcp)
-3. server.java (client udp)
-4. object_rap.java (classe usata sia in client che server)
+## Requirements
 
-## Punto 2: Protocollo di comunicazione
+- Java 8 or later
+- A terminal for the server
+- One or more terminals for the clients
 
-Client e server comunicano via TCP sulla porta 53221.
+## Project Structure
 
-### 2.1 Rappresentazione dell'oggetto
-Ogni oggetto smarrito ha quattro campi:
-- ID: numero intero crescente, assegnato dal server
-- TYPE: PC, SHOES oppure T_SHIRT
-- COLOR e BRAND: testo in maiuscolo, senza i caratteri `|` e `,`
-
-I dati sono salvati nel file `lost.csv`.
-
-### 2.2 Regole generali dei messaggi
-- Un messaggio per riga, terminato da `\n`.
-- Campi separati da `|`; il primo campo è il codice del messaggio.
-- Il server tiene un numero di versione, che aumenta a ogni inserimento o ritiro.
-
-### 2.3 Messaggi del client
-| Codice | Formato | Significato |
-|---|---|---|
-| I00 | `I00\|TYPE\|COLOR\|BRAND` | Inserisce un oggetto. Il server aggiorna `lost.csv`. |
-| R00 | `R00\|ID` | Ritira un oggetto. |
-| R03 | `R03\|VERSION` | Chiede aggiornamenti. Se la versione è uguale risponde 304, altrimenti rimanda la lista completa. |
-| INT | `INT\|01` | Chiude la comunicazione. |
-
-### 2.4 Messaggi del server
-**Invio della lista** (alla connessione e dopo un R03 con versione diversa):
-1. `F00|ID_COMM|VERSION`: inizio lista; ID_COMM identifica il flusso, VERSION è la versione attuale
-2. `F01|ID_COMM|ID|TYPE|COLOR|BRAND`: un oggetto (uno per messaggio)
-3. `F02|ID_COMM`: fine lista
-
-**Notifiche in tempo reale** (ai client collegati):
-- `N00|VERSION|ID|TYPE|COLOR|BRAND`: oggetto aggiunto
-- `N01|VERSION|ID`: oggetto ritirato
-  
-
-**Risposte** (formato `CODICE|TESTO`):
-| Codice | Significato |
+| File | Responsibility |
 |---|---|
-| 200 | Operazione riuscita |
-| 304 | Nessuna modifica |
-| 400 | Messaggio non valido |
-| 404 | Oggetto non trovato |
+| `src/server.java` | Starts the TCP server and accepts client connections. |
+| `src/requestHandler.java` | Handles one connected client and notifies clients about list changes. |
+| `src/client.java` | Provides the interactive client menu and connects to the server. |
+| `src/clientListener.java` | Receives server messages asynchronously. |
+| `src/lostAndFoundPt.java` | Defines the shared TCP message protocol. |
+| `src/ObjectRap.java` | Represents a lost item. |
+| `src/ObjectType.java` | Defines `PC`, `SHOES`, and `T_SHIRT`. |
+| `src/ReaderAndWriterCSV.java` | Reads and writes `data/lost.csv`. |
+| `src/ListUpdateListener.java` | Defines the real-time update callback. |
+| `data/lost.csv` | Persistent lost-item database. |
 
-Program structure:
-1. Start the server
-2. Server will listen on port 53221, and it will create a thread for manage every request that he recived
-3. In the first phase of communication server will send 3.1 message, and will attend the client response after that it can start to send objcet in the form (2.1)
-4. And it will menage client request (1, 2)
-5. It will communicate to the client the modify in the lost array "attraverso" a callback, and update lost.txt, so the client will be able to recive r.t. notification of new objs added and removed objs
+## Run the Application
 
-Client Structure:
-1. Start client
-2. Recive obj list
-3. Manage request
+Compile from the repository root:
+
+```powershell
+javac src/*.java
+```
+
+Start the server:
+
+```powershell
+java -cp src server
+```
+
+The server listens on TCP port `53221`.
+
+Open another terminal and start a client:
+
+```powershell
+java -cp src client
+```
+
+Additional client terminals can be opened in the same way.
+
+## Communication Protocol
+
+Client and server exchange one text message per TCP line. Fields are separated by `|`.
+
+### Object Format
+
+Each object contains:
+
+- `ID`: integer assigned by the server
+- `TYPE`: `PC`, `SHOES`, or `T_SHIRT`
+- `COLOR`: item color
+- `BRAND`: item brand
+
+### Client Messages
+
+| Code | Format | Purpose |
+|---|---|---|
+| `I00` | `I00\|TYPE\|COLOR\|BRAND` | Add an object. |
+| `R00` | `R00\|ID` | Remove an object. |
+| `R03` | `R03\|VERSION` | Request an update. |
+| `INT` | `INT\|01` | Disconnect from the server. |
+
+### Server Messages
+
+A full list is sent in three phases:
+
+1. `F00|ID_COMM|VERSION`: start of list
+2. `F01|ID_COMM|ID|TYPE|COLOR|BRAND`: one object
+3. `F02|ID_COMM`: end of list
+
+Real-time notifications:
+
+- `N00|VERSION|ID|TYPE|COLOR|BRAND`: object added
+- `N01|VERSION|ID`: object removed
+
+Responses use `RSP|CODE|TEXT`:
+
+| Code | Meaning |
+|---|---|
+| `200` | Operation successful |
+| `304` | No modification |
+| `400` | Invalid message |
+| `404` | Object not found |
+
+## Concurrency and Persistence
+
+The server accepts connections in a loop and creates a thread for each client. Insert and remove operations are synchronized. Every modification increases the server version and updates `data/lost.csv`. Connected clients receive real-time notifications through the `ListUpdateListener` callbacks.
