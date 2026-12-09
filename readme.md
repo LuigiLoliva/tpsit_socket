@@ -1,8 +1,11 @@
 # Author Luigi Loliva
-# Date 09/12/2026
-# Mail: luigiloliva08@gmail.com
+## Date 09/12/2026
+## Mail: luigiloliva08@gmail.com
 
 # TCP Lost-and-Found Application
+## Author Luigi Loliva
+## Date 09/12/2026
+## Mail: luigiloliva08@gmail.com
 
 This Java project implements a TCP client-server lost-and-found service. Multiple clients can connect to the server, display the lost-item list, add items, remove items, and receive real-time update notifications.
 
