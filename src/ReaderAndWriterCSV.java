@@ -74,6 +74,7 @@ public class ReaderAndWriterCSV {
             }
             return true;
         } catch (IOException | RuntimeException e) {
+            System.out.println("Errore durante la scrittura del CSV: " + e.getMessage());
             return false;
         }
     }

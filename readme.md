@@ -97,3 +97,7 @@ Responses use `RSP|CODE|TEXT`:
 ## Concurrency and Persistence
 
 The server accepts connections in a loop and creates a thread for each client. Insert and remove operations are synchronized. Every modification increases the server version and updates `data/lost.csv`. Connected clients receive real-time notifications through the `ListUpdateListener` callbacks.
+
+`synchronized` allows only one thread at a time to access the protected code on the same server object. While a client is receiving a list, changes to that list wait until the send is complete; this prevents updates and list contents from getting out of order.
+
+The server reads `data/lost.csv` relative to the project root. For an `R03` request, it sends the full list when the client's version is older; otherwise it responds with `304`.

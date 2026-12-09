@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 
 
@@ -13,24 +14,20 @@ public class server {
     private ArrayList<ListUpdateListener> listeners = new ArrayList<ListUpdateListener>();
     
 
-    public server(int port){
-        try {
-            serverSoc = new ServerSocket(port);
-            System.out.println("Server avviato sulla porta " + port);
-            reader = new ReaderAndWriterCSV("C:\\Users\\luigi\\Desktop\\EsercizioTPSITJava\\data\\lost.csv"); //lettura file
-            list = reader.ReadCsv();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    public server(int port) throws IOException {
+        reader = new ReaderAndWriterCSV(Paths.get("data", "lost.csv").toString());
+        list = reader.ReadCsv();
+        serverSoc = new ServerSocket(port);
+        System.out.println("Server avviato sulla porta " + port);
     }
 
 
     //metodi di aggiunta e rimozione dei listner
-    public void subscribe(ListUpdateListener listener){
+    public synchronized void subscribe(ListUpdateListener listener){
         listeners.add(listener);
     }
 
-    public void unsubscribe(ListUpdateListener listener){
+    public synchronized void unsubscribe(ListUpdateListener listener){
         listeners.remove(listener);
     }
 
@@ -58,8 +55,8 @@ public class server {
         }
     }
 
-    public ArrayList<ObjectRap> getList(){
-        return this.list;
+    public synchronized ArrayList<ObjectRap> getList(){
+        return new ArrayList<ObjectRap>(this.list);
     }
 
     /*
@@ -122,11 +119,11 @@ public class server {
         return true;   // l'handler risponde 200 al client
     }
 
-    public int getVersion(){
+    public synchronized int getVersion(){
         return this.ptVersion;
     }
 
-    public void updateList(){
+    public synchronized void updateList(){
         //scrivo la lista su file
         reader.WriteCsv(this.list);
     }

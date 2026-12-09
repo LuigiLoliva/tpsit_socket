@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.ArrayList;
 
 public class requestHandler implements Runnable, ListUpdateListener {
     private Socket socket;
@@ -21,17 +22,21 @@ public class requestHandler implements Runnable, ListUpdateListener {
     }
 
     public void SendList(){
-        // Invio iniziale della lista
-        out.println(lostAndFoundPt.listStart(idS, parent.getVersion()));
-        for (ObjectRap o : parent.getList()) {
-            if (!running) {
-                return;
+        synchronized (parent) {
+            // Invio iniziale della lista
+            int version = parent.getVersion();
+            ArrayList<ObjectRap> currentList = parent.getList();
+            out.println(lostAndFoundPt.listStart(idS, version));
+            for (ObjectRap o : currentList) {
+                if (!running) {
+                    return;
+                }
+                out.println(lostAndFoundPt.listItem(idS, o));
             }
-            out.println(lostAndFoundPt.listItem(idS, o));
-        }
-        if (running) {
-            out.println(lostAndFoundPt.listEnd(idS));
-            idS++;
+            if (running) {
+                out.println(lostAndFoundPt.listEnd(idS));
+                idS++;
+            }
         }
     }
 
@@ -41,8 +46,7 @@ public class requestHandler implements Runnable, ListUpdateListener {
         //Ciclo principale: legge le richieste e le risposte inviate dal client
         //gestisce i messaggi ricevuti dal client
         try {
-            Thread t = new Thread(() -> SendList());
-            t.start();
+            SendList();
             String line;
             while ((line = in.readLine()) != null) {
                 String[] fields = lostAndFoundPt.parse(line);
@@ -50,28 +54,45 @@ public class requestHandler implements Runnable, ListUpdateListener {
                     continue;
                 }
 
-                switch (fields[0]) {
-                    case "I00":
-                        out.println(HandleInsert(fields[2],
-                                fields[3],
-                                fields[1]));
-                        break;
-                    case "R00":
-                        out.println(HandleRemove(Integer.parseInt(fields[1])));
-                        break;
-                    case "R03":
-                        //split dei campi
-                        out.println(HandleInformation(Integer.parseInt(fields[1])));
-                        break;
-                    case "RSP":
-                        handleResponse(fields);
-                        break;
-                    case "INT":
-                        socket.close();
-                        return;
-                    default:
-                        out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
-                        break;
+                try {
+                    switch (fields[0]) {
+                        case "I00":
+                            if (fields.length != 4) {
+                                out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
+                                break;
+                            }
+                            out.println(HandleInsert(fields[2], fields[3], fields[1]));
+                            break;
+                        case "R00":
+                            if (fields.length != 2) {
+                                out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
+                                break;
+                            }
+                            out.println(HandleRemove(Integer.parseInt(fields[1])));
+                            break;
+                        case "R03":
+                            if (fields.length != 2) {
+                                out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
+                                break;
+                            }
+                            HandleInformation(Integer.parseInt(fields[1]));
+                            break;
+                        case "RSP":
+                            handleResponse(fields);
+                            break;
+                        case "INT":
+                            if (fields.length != 2) {
+                                out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
+                                break;
+                            }
+                            socket.close();
+                            return;
+                        default:
+                            out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
+                            break;
+                    }
+                } catch (NumberFormatException e) {
+                    out.println(lostAndFoundPt.response(400, "Messaggio non valido"));
                 }
             }
         } catch (IOException e) {
@@ -98,9 +119,6 @@ public class requestHandler implements Runnable, ListUpdateListener {
                 System.out.println("Client: operazione riuscita (" + text + ")");
                 break;
             case "304":
-                if ("LI".equals(text)) {
-                    running = false;
-                }
                 break;
             case "400":
                 System.out.println("Client: richiesta non valida (" + text + ")");
@@ -115,13 +133,7 @@ public class requestHandler implements Runnable, ListUpdateListener {
     }
 
     public void ListSend(){
-        // Invio iniziale della lista
-        out.println(lostAndFoundPt.listStart(idS, parent.getVersion()));
-        for (ObjectRap o : parent.getList()) {
-            out.println(lostAndFoundPt.listItem(idS, o));
-        }
-        out.println(lostAndFoundPt.listEnd(idS));
-        idS++;
+        SendList();
     }
 
     public String HandleInsert(String color, String Brand, String Type){
@@ -142,14 +154,11 @@ public class requestHandler implements Runnable, ListUpdateListener {
         return lostAndFoundPt.response(404, "Oggetto non trovato");
     }
 
-    public String HandleInformation(int version){
-        //F00
-        if(version == this.parent.getVersion()){
-            //rispondo con 304
-            return lostAndFoundPt.response(304, "LI");
-        }else{
-            //rispondo con 200
-            return lostAndFoundPt.response(200, this.parent.getVersion() + ""); //rispondo con la versione attuale
+    public void HandleInformation(int version){
+        if (version < this.parent.getVersion()) {
+            SendList();
+        } else {
+            out.println(lostAndFoundPt.response(304, "LI"));
         }
     }
 
