@@ -38,8 +38,8 @@ public class requestHandler implements Runnable, ListUpdateListener {
     @Override
     public void run() {
 
-        // Ciclo principale: legge le richieste e le risposte inviate dal client
-        // gestisce i messaggi ricevuti dal client
+        //Ciclo principale: legge le richieste e le risposte inviate dal client
+        //gestisce i messaggi ricevuti dal client
         try {
             Thread t = new Thread(() -> SendList());
             t.start();

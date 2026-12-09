@@ -95,7 +95,7 @@ public class clientListener implements Runnable{
 
     @Override
     public void run(){
-        // resta in ascolto dei messaggi del server
+        //resta in ascolto dei messaggi del server
          try {
             String line;
             while ((line = reader.readLine()) != null) {

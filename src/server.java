@@ -71,7 +71,7 @@ public class server {
     //sycn evita che due client aggiornino insieme
     public synchronized ObjectRap UpdateList(String color, String brand, String type) {
         //aggiungo l'oggetto (valueOf lancia un'eccezione se il tipo non esiste)
-        // crea e registra il nuovo oggetto
+        //crea e registra il nuovo oggetto
         ObjectRap nuovo = new ObjectRap(ObjectType.valueOf(type), color, brand);
         this.list.add(nuovo);
 

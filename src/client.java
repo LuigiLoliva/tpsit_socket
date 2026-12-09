@@ -82,7 +82,7 @@ public class client {
     }
 
     public static void main(String[] args) {
-        // avvia il client e il menu principale
+        //avvia il client e il menu principale
         String host = "127.0.0.1";
         int port = lostAndFoundPt.PORT;
 
