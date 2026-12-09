@@ -1,7 +1,3 @@
-# Author Luigi Loliva
-## Date 09/12/2026
-## Mail: luigiloliva08@gmail.com
-
 # TCP Lost-and-Found Application
 ## Author Luigi Loliva
 ## Date 09/12/2026
