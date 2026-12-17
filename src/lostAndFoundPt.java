@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Definisce la formattazione e la lettura dei messaggi del protocollo.
+ */
+
 //Formatta e legge i messaggi, secondo il protocollo del README.
 //Si usa sia nel client sia nel server: i due non possono scrivere i messaggi in modo diverso.
 public class lostAndFoundPt{

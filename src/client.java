@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Gestisce la connessione del client al server e il menu delle operazioni.
+ */
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;

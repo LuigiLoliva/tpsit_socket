@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Rappresenta un oggetto smarrito con ID, tipo, colore e marca.
+ */
+
 // Un oggetto smarrito: ID, TYPE (vedi ObjectType.java), COLOR, BRAND
 public class ObjectRap {
     private static int nextId = 1;

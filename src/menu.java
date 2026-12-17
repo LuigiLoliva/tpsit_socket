@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Mostra il menu principale e restituisce la scelta dell'utente.
+ */
+
 import java.util.Scanner;
 
 public class menu {

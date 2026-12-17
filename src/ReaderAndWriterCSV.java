@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Legge e aggiorna la lista degli oggetti smarriti nel file CSV.
+ */
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;

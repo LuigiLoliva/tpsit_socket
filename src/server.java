@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Avvia il server, gestisce la lista e accetta le connessioni dei client.
+ */
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;

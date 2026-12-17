@@ -1,3 +1,11 @@
+/*
+ * autore: luigi loliva
+ * mail: luigiloliva08@gmail.com
+ * data: 10/12/2026
+ * v: 1.01
+ * descrizione: Gestisce i messaggi ricevuti dal server in un thread dedicato.
+ */
+
 //classe che gestisce i messaggi che arrivano dal server
 
 import java.io.BufferedReader;

@@ -1,9 +1,15 @@
 # TCP Lost-and-Found Application
-## Author Luigi Loliva
-## Date 09/12/2026
-## Mail: luigiloliva08@gmail.com
+**Author: Luigi Loliva** \
+**Mail: luigiloliva08@gmail.com** \
+**Date: 09/12/2026** \
+**Version: 1.0**
 
-This Java project implements a TCP client-server lost-and-found service. Multiple clients can connect to the server, display the lost-item list, add items, remove items, and receive real-time update notifications.
+## Introduction
+
+This is a little client and server multithreads java application. \
+The project is based on TCP socket and it's own lost and found protocol. \
+This Java project implements a TCP client-server lost-and-found service. Multiple clients can connect to the server, display the lost-item list, add items, remove items, and receive real-time update notifications. \
+The main server thread will notify each thread for every lost .csv modify.
 
 ## Requirements
 
@@ -52,7 +58,7 @@ Additional client terminals can be opened in the same way.
 
 ## Communication Protocol
 
-Client and server exchange one text message per TCP line. Fields are separated by `|`.
+Client and server exchange one text message per TCP line/packet. Fields are separated by `|`, and there are some fixed field with codified value (ex first block indicates the message type).
 
 ### Object Format
 
