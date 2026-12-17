@@ -38,21 +38,41 @@ public class ReaderAndWriterCSV {
         }
 
         try (BufferedReader br = new BufferedReader(new FileReader(pathFile))) {
-            br.readLine(); //salta l'intestazione
+            String header = br.readLine();
+            if (header == null || !firstLine.equals(header.trim())) {
+                System.out.println("Intestazione CSV non valida: " + path);
+                return list;
+            }
 
             String line;
+            int lineNumber = 1;
             while ((line = br.readLine()) != null) {
+                lineNumber++;
                 if (line.trim().isEmpty()) {
                     continue;
                 }
 
                 String[] fields = line.split(",", -1); //il -1 mantiene l'ultimo campo dopo la virgola
                 if (fields.length == 4) {
-                    list.add(new ObjectRap(
-                            Integer.parseInt(fields[0].trim()),
-                            ObjectType.valueOf(fields[1].trim()),
-                            fields[2].trim(),
-                            fields[3].trim()));
+                    try {
+                        int id = Integer.parseInt(fields[0].trim());
+                        ObjectType type = ObjectType.valueOf(fields[1].trim());
+                        String color = fields[2].trim();
+                        String brand = fields[3].trim();
+
+                        if (id <= 0 || color.isEmpty() || brand.isEmpty()
+                                || color.contains("|") || brand.contains("|")) {
+                            throw new IllegalArgumentException("dati non validi");
+                        }
+
+                        list.add(new ObjectRap(id, type, color, brand));
+                    } catch (RuntimeException e) {
+                        System.out.println("Riga CSV ignorata " + lineNumber
+                                + " in " + path + ": " + e.getMessage());
+                    }
+                } else {
+                    System.out.println("Riga CSV ignorata " + lineNumber
+                            + " in " + path + ": numero di campi non valido");
                 }
             }
         }
@@ -80,6 +100,7 @@ public class ReaderAndWriterCSV {
                     bw.newLine();
                 }
             }
+
             return true;
         } catch (IOException | RuntimeException e) {
             System.out.println("Errore durante la scrittura del CSV: " + e.getMessage());

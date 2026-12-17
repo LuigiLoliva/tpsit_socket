@@ -89,6 +89,35 @@ public class client {
         socket.close();
     }
 
+    //metodi utili per validare i fati in input
+    private static int readPositiveInt(Scanner input, String label) {
+        while (true) {
+            System.out.print(label);
+            try {
+                int value = Integer.parseInt(input.nextLine().trim());
+                if (value > 0) {
+                    return value;
+                }
+            } catch (NumberFormatException e) {
+                // Continua chiedendo un valore valido.
+            }
+            System.out.println("Valore non valido: inserisci un numero maggiore di zero.");
+        }
+    }
+
+    private static String readNonEmpty(Scanner input, String label) {
+        while (true) {
+            System.out.print(label);
+            String value = input.nextLine().trim();
+            if (!value.isEmpty() && value.length() <= 100
+                    && !value.contains("|") && !value.contains(",")) {
+                return value;
+            }
+            System.out.println("Valore non valido: usa al massimo 100 caratteri "
+                    + "senza virgole o pipe.");
+        }
+    }
+
     public static void main(String[] args) {
         //avvia il client e il menu principale
         String host = "127.0.0.1";
@@ -108,10 +137,8 @@ public class client {
                         try {
                             //consversione senza controlli in fase successiva sara fatta con la validazione
                             ObjectType type = ObjectType.valueOf(typeText);
-                            System.out.print("Colore: ");
-                            String color = input.nextLine().trim();
-                            System.out.print("Marca: ");
-                            String brand = input.nextLine().trim();
+                            String color = readNonEmpty(input, "Colore: ");
+                            String brand = readNonEmpty(input, "Marca: ");
                             client.send(lostAndFoundPt.insert(type, color, brand));
                         } catch (IllegalArgumentException e) {
                             System.out.println("Tipo non valido.");
@@ -119,23 +146,12 @@ public class client {
                         break;
 
                     case "2":
-                        System.out.print("ID oggetto: ");
-                        try {
-                            int id = Integer.parseInt(input.nextLine().trim());
-                            client.send(lostAndFoundPt.remove(id));
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID non valido.");
-                        }
+                        int id = readPositiveInt(input, "ID oggetto: ");
+                        client.send(lostAndFoundPt.remove(id));
                         break;
-
                     case "3":
-                        System.out.print("Versione locale: ");
-                        try {
-                            int version = Integer.parseInt(input.nextLine().trim());
-                            client.send(lostAndFoundPt.requestUpdate(version));
-                        } catch (NumberFormatException e) {
-                            System.out.println("Versione non valida.");
-                        }
+                        int version = readPositiveInt(input, "Versione locale: ");
+                        client.send(lostAndFoundPt.requestUpdate(version));
                         break;
                     case "4":
                         System.out.println("Richiesta Lista");

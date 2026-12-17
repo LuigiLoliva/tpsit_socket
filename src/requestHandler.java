@@ -56,7 +56,7 @@ public class requestHandler implements Runnable, ListUpdateListener {
         try {
             SendList();
             String line;
-            while ((line = in.readLine()) != null) {
+            while (running && (line = in.readLine()) != null) {
                 String[] fields = lostAndFoundPt.parse(line);
                 if (fields.length == 0) {
                     continue;
@@ -144,18 +144,23 @@ public class requestHandler implements Runnable, ListUpdateListener {
         SendList();
     }
 
+    //gestione delle richieste di inserimento, rimozion e informazioni
     public String HandleInsert(String color, String Brand, String Type){
         try {
-            if (this.parent.UpdateList(color, Brand, Type) != null) {
+            ObjectRap nuovo = this.parent.UpdateList(color, Brand, Type);
+            if (nuovo != null) {
                 return lostAndFoundPt.response(200, "YES");
             }
-            return lostAndFoundPt.response(200, "NO");
+            return lostAndFoundPt.response(400, "Errore durante il salvataggio");
         } catch (IllegalArgumentException e) {
-            return lostAndFoundPt.response(400, "Tipo non valido");
+            return lostAndFoundPt.response(400, e.getMessage());
         }
     }
 
     public String HandleRemove(int id){
+        if (id <= 0) {
+            return lostAndFoundPt.response(400, "ID non valido");
+        }
         if (this.parent.RemoveFromList(id)) {
             return lostAndFoundPt.response(200, "YES");
         }
@@ -170,6 +175,8 @@ public class requestHandler implements Runnable, ListUpdateListener {
         }
     }
 
+
+    //metodo invocato quando la lista viene aggiornata, invia il client di appartenenza la notifica di aggiornamento
     @Override
     public void onListUpdate(String id) {
         int idObj = Integer.parseInt(id); //prendo l'id
@@ -190,12 +197,13 @@ public class requestHandler implements Runnable, ListUpdateListener {
             out.println(lostAndFoundPt.notifyRemoved(version, idObj));    // N01|VERSION|ID
         }
     }
+    //metodo per chiudere la connessione e rimuovere il client dalla lista di aggiornamento
     public void close() {
         running = false;
         try {
             socket.close();
-            //aggiorno la lista
-            parent.updateList();
+            //disconnetto il client dal server e mi rimuovo dalla lista di aggiornamento
+            parent.unsubscribe(this);
         } catch (IOException e) {
             System.out.println("Errore durante la chiusura della socket: " + e.getMessage());
         }

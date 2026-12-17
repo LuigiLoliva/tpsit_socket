@@ -77,19 +77,25 @@ public class server {
     public synchronized ObjectRap UpdateList(String color, String brand, String type) {
         //aggiungo l'oggetto (valueOf lancia un'eccezione se il tipo non esiste)
         //crea e registra il nuovo oggetto
-        ObjectRap nuovo = new ObjectRap(ObjectType.valueOf(type), color, brand);
-        this.list.add(nuovo);
-
-        //aggiorno la versione PRIMA di avvisare
-        this.ptVersion++;
-
-        //avviso tutti gli iscritti
-        for (ListUpdateListener listener : listeners) {
-            listener.onListUpdate(String.valueOf(nuovo.getId()));
+        if (color == null || brand == null || color.trim().isEmpty()
+                || brand.trim().isEmpty() || color.contains("|") || brand.contains("|")
+                || color.contains(",") || brand.contains(",")) {
+            throw new IllegalArgumentException("Colore o marca non validi");
         }
 
-        //scrivo la lista su file
-        reader.WriteCsv(this.list);
+        ObjectRap nuovo = new ObjectRap(
+                ObjectType.valueOf(type), color.trim(), brand.trim());
+        this.list.add(nuovo);
+
+        if (!reader.WriteCsv(this.list)) {
+            this.list.remove(nuovo);
+            return null;
+        }
+
+        this.ptVersion++;
+        for (ListUpdateListener listener : new ArrayList<ListUpdateListener>(listeners)) {
+            listener.onListUpdate(String.valueOf(nuovo.getId()));
+        }
 
         return nuovo;   // l'handler lo usa per rispondere 200 al client
     }
@@ -98,9 +104,11 @@ public class server {
     public synchronized boolean RemoveFromList(int id) {
         //cerco l'oggetto da ritirare
         ObjectRap trovato = null;
+        int foundIndex = -1;
         for (ObjectRap o : this.list) {
             if (o.getId() == id) {
                 trovato = o;
+                foundIndex = this.list.indexOf(o);
                 break;
             }
         }
@@ -113,16 +121,15 @@ public class server {
         //rimuovo l'oggetto
         this.list.remove(trovato);
 
-        //aggiorno la versione PRIMA di avvisare
-        this.ptVersion++;
-
-        //avviso tutti gli iscritti
-        for (ListUpdateListener listener : listeners) {
-            listener.onListUpdate(String.valueOf(id));
+        if (!reader.WriteCsv(this.list)) {
+            this.list.add(foundIndex, trovato);
+            return false;
         }
 
-        //scrivo la lista su file
-        reader.WriteCsv(this.list);
+        this.ptVersion++;
+        for (ListUpdateListener listener : new ArrayList<ListUpdateListener>(listeners)) {
+            listener.onListUpdate(String.valueOf(id));
+        }
 
         return true;   // l'handler risponde 200 al client
     }

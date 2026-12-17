@@ -80,9 +80,10 @@ public class clientListener implements Runnable{
                     int id = Integer.parseInt(st[2]);
                     parent.RemoveList(id);
                     parent.UpdateVersion(Integer.parseInt(st[1]));      //aggiorno la versione
-                    System.out.println("Oggetto ritirato: " + id);
+                    //System.out.println("Oggetto ritirato: " + id);
                 }
                 break;
+            //questi messaggi possono sovrpporsi con il ciclo principale del client problema estetico
             case "200":
                 System.out.println("Operazione riuscita");
                 break;
